@@ -32,4 +32,4 @@ jobs:
           NOTIFICADOR_SENHA:   ${{ secrets.NOTIFICADOR_SENHA }}
           TELEGRAM_BOT_TOKEN:  ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_IDS:   ${{ secrets.TELEGRAM_CHAT_IDS }}
-       run: node scripts/enviar-lembretes-contas.js
+        run: node scripts/enviar-lembretes-contas.js
