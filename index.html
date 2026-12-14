@@ -4,231 +4,241 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Gastos Pessoais</title>
-  <link rel="icon" type="image/png" href="./favicon.png">
 
+<!-- PWA -->
+<meta name="application-name" content="Gastos Pessoais">
+<meta name="description" content="Controle financeiro pessoal">
+<meta name="theme-color" content="#0F172A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gastos">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Ícone Apple -->
+<link rel="apple-touch-icon" href="icon-192.png" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
   :root {
-    --primary:       #1a4f8a;
-    --primary-light: #2563a8;
-    --primary-dark:  #0f3060;
-    --primary-faint: #0a1e3d;
-    --bg:    #0d0f14;
-    --bg2:   #121620;
-    --bg3:   #1a1f2e;
-    --bg4:   #222840;
-    --border:  #1a2d4a;
-    --border2: #1e3a5f;
-    --text:  #e6edf8;
-    --text2: #a8bcd4;
-    --text3: #6a85a8;
-    --green-light: #4caf50;
-    --yellow:      #f59e0b;
-    --red-alert:   #e53935;
+    --bg:        #0B1120;
+    --sidebar:   #0F172A;
+    --card:      #151D30;
+    --card2:     #1E293B;
+    --purple:    #8B5CF6;
+    --purple-l:  #A78BFA;
+    --indigo:    #6366F1;
+    --blue:      #3B82F6;
+    --text:      #F1F5F9;
+    --text2:     #94A3B8;
+    --text3:     #64748B;
+    --border:    #263047;
+    --green:     #10B981;
+    --yellow:    #F59E0B;
+    --red:       #F43F5E;
+    --radius:    14px;
+    --sidebar-w: 260px;
+    --font: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+    /* aliases usados pelo JS original (estilos inline) */
+    --text-3: var(--text3);
+    --red-alert: var(--red);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.45; }
+  svg.ic { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--card2); border-radius: 8px; }
 
-  header {
-    background: var(--primary-dark); border-bottom: 1px solid var(--border2);
-    padding: 0 24px; height: 52px;
-    display: flex; align-items: center; justify-content: space-between;
-    position: sticky; top: 0; z-index: 100;
+  /* ===== LAYOUT APP ===== */
+  #app { display: none; }
+  #app.visible { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: var(--sidebar-w); background: var(--sidebar); border-right: 1px solid var(--border);
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 150;
+    display: flex; flex-direction: column; padding: 22px 16px 16px; overflow-y: auto;
+    transition: transform .25s ease;
   }
-  .logo { font-size: 17px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
-  .logo span { color: #aac8f0; font-size: 12px; font-weight: 400; }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 24px; }
+  .brand-icon { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, var(--purple), var(--indigo)); display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 6px 18px rgba(99,102,241,.35); }
+  .brand-icon svg.ic { width: 22px; height: 22px; }
+  .brand-name { font-size: 16px; font-weight: 700; letter-spacing: -.2px; }
+  .brand-sub  { font-size: 12px; color: var(--text2); }
 
-  .tabs { display: flex; gap: 2px; background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 24px; }
-  .tab { padding: 10px 18px; font-size: 13px; cursor: pointer; border: none; background: none; color: var(--text3); border-bottom: 2px solid transparent; transition: all .2s; white-space: nowrap; }
-  .tab:hover { color: var(--text2); }
-  .tab.active { color: #aad4ff; border-bottom-color: var(--primary-light); }
+  .nav-title { font-size: 11px; font-weight: 600; letter-spacing: 1.2px; color: var(--text3); padding: 14px 12px 8px; text-transform: uppercase; }
+  .nav-item {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 11px 12px; margin-bottom: 4px; border: none; background: transparent;
+    color: var(--text2); font: inherit; font-size: 14px; font-weight: 500; text-align: left;
+    border-radius: 10px; cursor: pointer; transition: background .15s, color .15s;
+  }
+  .nav-item:hover { background: rgba(139,92,246,.08); color: var(--text); }
+  .nav-item.active { background: linear-gradient(90deg, rgba(139,92,246,.28), rgba(99,102,241,.12)); color: #fff; box-shadow: inset 3px 0 0 var(--purple); }
+  .nav-item.active svg.ic { color: var(--purple-l); }
+  .nav-item.danger:hover { background: rgba(244,63,94,.1); color: var(--red); }
 
-  .page { display: none; padding: 20px 24px; max-width: 1100px; }
+  .sidebar-user { margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--blue)); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 15px; }
+  .su-name { font-size: 13px; font-weight: 600; }
+  .su-role { font-size: 11px; color: var(--text2); }
+  /* texto original (com emoji) fica oculto; o JS continua lendo/escrevendo nele */
+  #header-usuario { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .main { margin-left: var(--sidebar-w); flex: 1; min-width: 0; }
+  .topbar { display: none; position: sticky; top: 0; z-index: 100; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(15,23,42,.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+  .topbar .t-title { font-weight: 700; font-size: 15px; }
+  .menu-toggle { background: var(--card); border: 1px solid var(--border); color: var(--text); width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(2,6,23,.65); z-index: 140; }
+
+  .page { display: none; padding: 28px 32px 40px; max-width: 1280px; }
   .page.active { display: block; }
+  .page-head { margin-bottom: 20px; }
+  .page-head h1 { font-size: 24px; font-weight: 700; letter-spacing: -.4px; }
+  .page-head p  { color: var(--text2); font-size: 13px; margin-top: 2px; }
 
-  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
   .section-header h2 { font-size: 15px; color: var(--text2); font-weight: 600; }
+  .actions { display: flex; gap: 10px; align-items: center; }
 
-  /* BOTÕES */
-  .btn-primary   { background: var(--primary); border: none; color: #fff; padding: 9px 20px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
-  .btn-primary:hover   { background: var(--primary-light); }
-  .btn-secondary { background: var(--bg4); border: 1px solid var(--border2); color: var(--text2); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; }
-  .btn-secondary:hover { background: var(--bg3); }
-  .btn-icon { background: transparent; border: 1px solid var(--border2); color: var(--text3); padding: 5px 9px; border-radius: 5px; cursor: pointer; font-size: 13px; line-height: 1; }
-  .btn-icon:hover     { border-color: var(--primary-light); color: var(--text); }
-  .btn-icon.del:hover { border-color: var(--red-alert); color: var(--red-alert); }
-  .btn-export { background: var(--bg4); border: 1px solid var(--border2); color: var(--text2); padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; }
-  .btn-export:hover { color: var(--text); }
+  /* ===== BOTÕES ===== */
+  .btn-primary, .btn-secondary, .btn-export { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; cursor: pointer; border-radius: 10px; transition: all .15s; }
+  .btn-primary { background: linear-gradient(135deg, var(--purple), var(--indigo)); border: none; color: #fff; padding: 10px 18px; font-size: 13px; font-weight: 600; box-shadow: 0 6px 16px rgba(99,102,241,.3); }
+  .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-secondary, .btn-export { background: var(--card2); border: 1px solid var(--border); color: var(--text2); padding: 9px 16px; font-size: 13px; font-weight: 500; }
+  .btn-secondary:hover, .btn-export:hover { color: var(--text); border-color: var(--purple); }
+  .btn-icon { background: transparent; border: 1px solid var(--border); color: var(--text2); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all .15s; vertical-align: middle; }
+  .btn-icon svg.ic { width: 15px; height: 15px; }
+  .btn-icon:hover { border-color: var(--purple); color: var(--purple-l); background: rgba(139,92,246,.1); }
+  .btn-icon.ok:hover  { border-color: var(--green); color: var(--green); background: rgba(16,185,129,.1); }
+  .btn-icon.del:hover { border-color: var(--red); color: var(--red); background: rgba(244,63,94,.1); }
 
-  .btn-header { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); color: #cce0ff; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500; }
-  .btn-header:hover { background: rgba(255,255,255,.15); }
-  .mes-nav { display: flex; align-items: center; gap: 8px; }
-  .mes-nav button { background: var(--bg4); border: 1px solid var(--border2); color: var(--text2); width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center; }
-  .mes-nav button:hover { background: var(--primary-faint); border-color: var(--primary); }
-  .mes-label { font-size: 14px; font-weight: 600; color: var(--text); min-width: 140px; text-align: center; }
+  /* ===== SELETOR DE MÊS ===== */
+  .mes-nav { display: flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 5px; }
+  .mes-nav button { background: transparent; border: none; color: var(--text2); width: 34px; height: 34px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .mes-nav button:hover { background: rgba(139,92,246,.15); color: var(--purple-l); }
+  .mes-label { font-size: 14px; font-weight: 600; color: var(--text); min-width: 160px; text-align: center; }
 
-  /* MODAL */
-  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 200; align-items: center; justify-content: center; }
+  /* ===== MODAL ===== */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(2,6,23,.75); backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center; padding: 16px; }
   .modal-overlay.open { display: flex; }
-  .modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: 10px; padding: 26px 28px; width: 430px; max-width: 95vw; }
-  .modal h3 { font-size: 15px; color: var(--text); margin-bottom: 20px; font-weight: 600; }
-  .form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; }
-  .form-group label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; }
-  .form-group input, .form-group select {
-    background: var(--bg3); border: 1px solid var(--border2); border-radius: 6px;
-    padding: 9px 11px; color: var(--text); font-size: 13px; outline: none; width: 100%;
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 28px; width: 460px; max-width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  .modal h3 { font-size: 18px; color: var(--text); margin-bottom: 22px; font-weight: 700; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .form-group label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: .8px; font-weight: 600; }
+  .form-group input, .form-group select, .filter-group input, .filter-group select, .login-field input {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 13px; color: var(--text); font: inherit; font-size: 14px; outline: none; width: 100%;
+    transition: border-color .15s, box-shadow .15s; color-scheme: dark;
   }
-  .form-group input:focus, .form-group select:focus { border-color: var(--primary-light); }
-  .form-group select option { background: var(--bg3); }
-  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; }
+  .form-group input:focus, .form-group select:focus, .filter-group input:focus, .filter-group select:focus, .login-field input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(139,92,246,.2); }
+  .form-group select option, .filter-group select option { background: var(--card); }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
 
-  /* PANEL + TABELA */
-  .panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+  /* ===== PAINEL / TABELA ===== */
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 22px; }
   .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  thead th { background: var(--bg3); color: var(--text3); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; padding: 9px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-  tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
-  tbody tr:hover { background: var(--bg3); }
-  tbody td { padding: 9px 12px; vertical-align: middle; }
-  .empty-row td { text-align: center; color: var(--text3); padding: 32px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th { color: var(--text3); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid rgba(38,48,71,.6); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(139,92,246,.06); }
+  tbody td { padding: 13px 14px; vertical-align: middle; }
+  tbody td:last-child { white-space: nowrap; }
+  .empty-row td { text-align: center; color: var(--text3); padding: 40px; font-size: 13px; }
 
-  .badge { display: inline-block; padding: 3px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
-  .badge-avencer  { background: #1a3a5c; color: #64b5f6; }
-  .badge-vencido  { background: #3a1010; color: #ef5350; }
-  .badge-pago     { background: #0d2e1a; color: #4caf50; }
+  .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .badge-avencer { background: rgba(245,158,11,.15); color: var(--yellow); }
+  .badge-vencido { background: rgba(244,63,94,.15);  color: var(--red); }
+  .badge-pago    { background: rgba(16,185,129,.15); color: var(--green); }
 
-  /* FILTROS */
-  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: flex-end; }
-  .filter-group { display: flex; flex-direction: column; gap: 4px; }
-  .filter-group label { font-size: 11px; color: var(--text3); }
-  .filter-group input, .filter-group select {
-    background: var(--bg3); border: 1px solid var(--border2); border-radius: 6px;
-    padding: 7px 10px; color: var(--text); font-size: 13px; outline: none;
-  }
-  .filter-group input:focus, .filter-group select:focus { border-color: var(--primary-light); }
+  /* ===== FILTROS ===== */
+  .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; align-items: flex-end; }
+  .filter-group { display: flex; flex-direction: column; gap: 5px; min-width: 170px; }
+  .filter-group label { font-size: 11px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing: .8px; }
 
-  .total-bar { display: flex; justify-content: flex-end; margin-top: 12px; font-size: 13px; color: var(--text3); }
-  .total-bar strong { color: #aad4ff; margin-left: 6px; }
+  .total-bar { display: flex; justify-content: flex-end; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text2); align-items: baseline; }
+  .total-bar strong { color: var(--text); margin-left: 10px; font-size: 18px; }
 
-  /* DASHBOARD */
-  .resumo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
-  .card-stat { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
-  .card-stat .lbl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 6px; }
-  .card-stat .val { font-size: 21px; font-weight: 700; }
-  .card-stat .sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
-  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
-  .chart-box { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
-  .chart-box h3 { font-size: 13px; color: var(--text2); margin-bottom: 12px; }
-  .chart-box canvas { max-height: 220px; }
+  /* ===== CARDS / DASHBOARD ===== */
+  .resumo-grid, .contas-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .card-stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; position: relative; overflow: hidden; }
+  .card-stat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--purple), var(--indigo)); }
+  .card-stat .lbl { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: .8px; font-weight: 600; margin-bottom: 8px; }
+  .card-stat .val { font-size: 24px; font-weight: 700; letter-spacing: -.5px; }
+  .card-stat .sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .contas-resumo .card-stat.danger::before { background: var(--red); }
+  .contas-resumo .card-stat.ok::before     { background: var(--green); }
+  .contas-resumo .card-stat.warn::before   { background: var(--yellow); }
+  .contas-resumo .card-stat.danger .val { color: var(--red); }
+  .contas-resumo .card-stat.ok .val     { color: var(--green); }
+  .contas-resumo .card-stat.warn .val   { color: var(--yellow); }
 
-  /* METAS */
-  .metas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-top: 14px; }
-  .meta-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
-  .meta-card .cat  { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
-  .meta-card .nums { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
-  .meta-card .nums .gasto { font-weight: 600; }
-  .meta-card .nums .meta  { color: var(--text3); }
-  .progress-bar  { height: 6px; background: var(--bg4); border-radius: 3px; overflow: hidden; }
-  .progress-fill { height: 100%; border-radius: 3px; transition: width .4s; }
-  .progress-fill.ok   { background: var(--green-light); }
-  .progress-fill.warn { background: var(--yellow); }
-  .progress-fill.over { background: var(--red-alert); }
-  .meta-form-row { display: grid; grid-template-columns: 160px 1fr; gap: 10px; margin-bottom: 10px; align-items: center; }
-  .meta-form-row input { background: var(--bg3); border: 1px solid var(--border2); border-radius: 6px; padding: 8px 10px; color: var(--text); font-size: 13px; outline: none; }
-  .meta-form-row input:focus { border-color: var(--primary-light); }
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+  .chart-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; min-width: 0; }
+  .chart-box h3 { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 14px; }
+  .chart-box canvas { max-height: 280px; }
+  .section-title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; margin: 10px 0 16px; padding-top: 6px; }
+  .section-title svg.ic { color: var(--purple-l); }
 
-  /* CONTAS RESUMO CARDS */
-  .contas-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 12px; margin-bottom: 20px; }
-  .contas-resumo .card-stat.danger .val { color: var(--red-alert); }
-  .contas-resumo .card-stat.ok    .val { color: var(--green-light); }
-  .contas-resumo .card-stat.warn  .val { color: var(--yellow); }
+  /* ===== TOAST / LOADING ===== */
+  #toast { position: fixed; bottom: 24px; right: 24px; background: var(--card2); border: 1px solid var(--border); border-left: 4px solid var(--purple); border-radius: 12px; padding: 13px 20px; font-size: 13.5px; font-weight: 500; color: var(--text); z-index: 9999; opacity: 0; transform: translateY(10px); transition: opacity .3s, transform .3s; pointer-events: none; box-shadow: 0 12px 32px rgba(0,0,0,.45); max-width: calc(100vw - 32px); }
+  #toast.show    { opacity: 1; transform: none; }
+  #toast.success { border-left-color: var(--green); }
+  #toast.error   { border-left-color: var(--red); }
 
-  #toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg3); border: 1px solid var(--border2); border-radius: 8px; padding: 11px 18px; font-size: 13px; color: var(--text); z-index: 9999; opacity: 0; transition: opacity .3s; pointer-events: none; }
-  #toast.show    { opacity: 1; }
-  #toast.success { border-color: #2e7d32; color: var(--green-light); }
-  #toast.error   { border-color: var(--red-alert); color: var(--red-alert); }
-
-  @media (max-width: 640px) {
-    .charts-row { grid-template-columns: 1fr; }
-    header { padding: 0 14px; }
-    .page { padding: 14px 12px; }
-  }
-
-  #loading-bar {
-    display: none; position: fixed; top: 0; left: 0; right: 0;
-    height: 3px; background: linear-gradient(90deg, #1a4f8a, #00b4ff, #1a4f8a);
-    background-size: 200% 100%; animation: loading-anim 1.2s infinite;
-    z-index: 9998;
-  }
+  #loading-bar { display: none; position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--purple), var(--blue), var(--purple)); background-size: 200% 100%; animation: loading-anim 1.2s infinite; z-index: 9998; }
   @keyframes loading-anim { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 
-  #login-screen {
-    position: fixed; inset: 0; z-index: 9999;
-    background: #0d0f14;
-    display: flex; align-items: center; justify-content: center;
-  }
+  /* ===== LOGIN ===== */
+  #login-screen { position: fixed; inset: 0; z-index: 9999; background: radial-gradient(900px 500px at 15% 0%, rgba(139,92,246,.25), transparent 60%), radial-gradient(800px 500px at 100% 100%, rgba(59,130,246,.2), transparent 60%), var(--bg); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
   #login-screen.hidden { display: none; }
-  #app { display: none; }
-  #app.visible { display: block; }
+  .login-card { background: rgba(21,29,48,.92); border: 1px solid var(--border); border-radius: 22px; padding: 44px 40px 36px; width: 420px; max-width: 100%; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.55); backdrop-filter: blur(12px); }
+  .login-icon { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 18px; background: linear-gradient(135deg, var(--purple), var(--indigo)); display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 10px 30px rgba(99,102,241,.45); }
+  .login-icon svg.ic { width: 30px; height: 30px; }
+  .login-title { font-size: 24px; font-weight: 800; letter-spacing: -.4px; margin-bottom: 4px; }
+  .login-subtitle { font-size: 12px; font-weight: 600; color: var(--purple-l); letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 26px; }
+  .login-acesso { font-size: 12px; font-weight: 600; color: var(--text2); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 20px; }
+  .login-field { margin-bottom: 16px; text-align: left; }
+  .login-field label { display: block; font-size: 11px; font-weight: 600; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 7px; }
+  .login-btn { width: 100%; margin-top: 8px; background: linear-gradient(135deg, var(--purple), var(--indigo)); border: none; border-radius: 12px; padding: 14px; color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 10px 28px rgba(99,102,241,.4); transition: all .15s; }
+  .login-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .login-erro { font-size: 13px; color: var(--red); margin-top: 14px; min-height: 18px; }
 
-  .login-card {
-    background: #121620;
-    border: 1px solid #1e3a5f;
-    border-radius: 14px;
-    padding: 48px 44px 40px;
-    width: 380px; max-width: 95vw;
-    text-align: center;
-    box-shadow: 0 0 0 1px rgba(37,99,168,.15), 0 20px 60px rgba(0,0,0,.6);
+  /* ===== RESPONSIVO ===== */
+  @media (max-width: 1024px) {
+    .page { padding: 22px 20px 36px; }
+    .charts-row { grid-template-columns: 1fr; }
   }
-  .login-icon {
-    font-size: 40px; margin-bottom: 14px; display: block;
+  @media (max-width: 860px) {
+    .sidebar { transform: translateX(-100%); box-shadow: none; }
+    body.menu-open .sidebar { transform: none; box-shadow: 0 0 60px rgba(0,0,0,.6); }
+    body.menu-open .sidebar-backdrop { display: block; }
+    .main { margin-left: 0; }
+    .topbar { display: flex; }
   }
-  .login-title {
-    font-size: 22px; font-weight: 800; color: #e6edf8;
-    letter-spacing: 2px; margin-bottom: 4px;
-  }
-  .login-subtitle {
-    font-size: 11px; font-weight: 700; color: #2ea8ff;
-    letter-spacing: 3px; text-transform: uppercase; margin-bottom: 28px;
-  }
-  .login-acesso {
-    font-size: 11px; font-weight: 600; color: #a8bcd4;
-    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px;
-  }
-  .login-field { margin-bottom: 14px; text-align: left; }
-  .login-field label {
-    display: block; font-size: 11px; font-weight: 600; color: #6a85a8;
-    letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px;
-  }
-  .login-field input {
-    width: 100%; background: #1a1f2e;
-    border: 1px solid #1e3a5f; border-radius: 7px;
-    padding: 11px 14px; color: #e6edf8; font-size: 14px;
-    outline: none; letter-spacing: 1px;
-    transition: border-color .2s;
-  }
-  .login-field input::placeholder { color: #3a5070; }
-  .login-field input:focus { border-color: #2ea8ff; }
-  .login-btn {
-    width: 100%; margin-top: 8px;
-    background: #00b4ff;
-    border: none; border-radius: 7px;
-    padding: 13px; color: #fff;
-    font-size: 15px; font-weight: 700; cursor: pointer;
-    letter-spacing: .5px;
-    transition: background .2s, box-shadow .2s;
-    box-shadow: 0 4px 20px rgba(0,180,255,.25);
-  }
-  .login-btn:hover { background: #29c0ff; box-shadow: 0 4px 28px rgba(0,180,255,.4); }
-  .login-erro {
-    font-size: 12px; color: #e53935;
-    margin-top: 12px; min-height: 16px; letter-spacing: .3px;
-  }
-  .login-user-tag {
-    font-size: 12px; color: #6a85a8; margin-left: 4px;
+  @media (max-width: 640px) {
+    .page { padding: 16px 12px 32px; }
+    .page-head h1 { font-size: 20px; }
+    .panel { padding: 14px; }
+    .section-header { flex-direction: column; align-items: stretch; }
+    .mes-nav { justify-content: space-between; }
+    .mes-label { flex: 1; min-width: 0; }
+    .actions { justify-content: stretch; }
+    .actions > * { flex: 1; }
+    .filter-group { min-width: 100%; }
+    .resumo-grid, .contas-resumo { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card-stat { padding: 14px; }
+    .card-stat .val { font-size: 18px; }
+    .modal { padding: 20px; }
+    .login-card { padding: 34px 22px 28px; }
+    tbody td, thead th { padding: 11px 9px; }
+    #toast { left: 16px; right: 16px; bottom: 16px; }
   }
 </style>
 </head>
@@ -238,8 +248,8 @@
 <div id="loading-bar"></div>
 <div id="login-screen">
   <div class="login-card">
-    <span class="login-icon">💰</span>
-    <div class="login-title">GASTOS PESSOAIS</div>
+    <span class="login-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>
+    <div class="login-title">Gastos Pessoais</div>
     <div class="login-subtitle">Controle Financeiro</div>
     <div class="login-acesso">Acesso ao Sistema</div>
 
@@ -256,7 +266,7 @@
              onkeydown="if(event.key==='Enter')doLogin()" />
     </div>
 
-    <button class="login-btn" onclick="doLogin()">🔒 Entrar</button>
+    <button class="login-btn" onclick="doLogin()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Entrar</button>
     <div class="login-erro" id="login-erro"></div>
   </div>
 </div>
@@ -264,34 +274,48 @@
 <!-- ===== APP PRINCIPAL ===== -->
 <div id="app">
 
-<header>
-  <div class="logo">💰 Gastos Pessoais <span>controle financeiro</span></div>
-  <div style="display:flex;gap:8px;align-items:center">
-    <span id="header-usuario" class="login-user-tag"></span>
-    <button class="btn-header" onclick="exportarBackup()" title="Exportar backup JSON">⬇ Backup</button>
-    <button class="btn-header" onclick="document.getElementById('input-restore').click()" title="Restaurar backup">⬆ Restaurar</button>
-    <button class="btn-header" onclick="fazerLogout()">⏻ Sair</button>
-    <input type="file" id="input-restore" accept=".json" style="display:none" onchange="importarBackup(event)" />
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-icon"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></div>
+    <div><div class="brand-name">Gastos Pessoais</div><div class="brand-sub">Controle Financeiro</div></div>
   </div>
-</header>
 
-<div class="tabs">
-  <button class="tab active" onclick="showTab('gastos')">📋 Gastos</button>
-  <button class="tab" onclick="showTab('contas')">📄 Contas a Pagar</button>
-  <button class="tab" onclick="showTab('dashboard')">📊 Relatórios</button>
+  <div class="nav-title">Menu Principal</div>
+  <button class="nav-item tab active" onclick="showTab('gastos')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Gastos</button>
+  <button class="nav-item tab" onclick="showTab('contas')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>Contas a Pagar</button>
+  <button class="nav-item tab" onclick="showTab('dashboard')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>Relatórios</button>
+
+  <div class="nav-title">Sistema</div>
+  <button class="nav-item" onclick="exportarBackup()" title="Exportar backup JSON"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>Backup</button>
+  <button class="nav-item" onclick="document.getElementById('input-restore').click()" title="Restaurar backup"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>Restaurar Backup</button>
+  <button class="nav-item danger" onclick="fazerLogout()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Sair</button>
+  <input type="file" id="input-restore" accept=".json" style="display:none" onchange="importarBackup(event)" />
+
+  <div class="sidebar-user">
+    <div class="avatar" id="sb-avatar">?</div>
+    <div><div class="su-name" id="sb-user-nome">—</div><div class="su-role">Usuário logado</div></div>
+    <span id="header-usuario"></span>
+  </div>
+</aside>
+
+<div class="main">
+<div class="topbar">
+  <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div class="t-title">Gastos Pessoais</div>
 </div>
 
-<!-- ===== ABA: GASTOS ===== -->
 <div id="page-gastos" class="page active">
+  <div class="page-head"><h1>Gastos</h1><p>Seus lançamentos do mês</p></div>
   <div class="section-header">
     <div class="mes-nav">
-      <button onclick="gastosAnterior()">&#8249;</button>
+      <button onclick="gastosAnterior()" aria-label="Mês anterior"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
       <div class="mes-label" id="gastos-mes-label">—</div>
-      <button onclick="gastosProximo()">&#8250;</button>
+      <button onclick="gastosProximo()" aria-label="Próximo mês"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn-export" onclick="exportarGastosPDF()">⬇ PDF</button>
-      <button class="btn-primary" onclick="abrirModalGasto()">+ Novo</button>
+    <div class="actions">
+      <button class="btn-export" onclick="exportarGastosPDF()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>PDF</button>
+      <button class="btn-primary" onclick="abrirModalGasto()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo</button>
     </div>
   </div>
 
@@ -346,15 +370,16 @@
 
 <!-- ===== ABA: CONTAS A PAGAR ===== -->
 <div id="page-contas" class="page">
+  <div class="page-head"><h1>Contas a Pagar</h1><p>Vencimentos e situação das contas</p></div>
   <div class="section-header">
     <div class="mes-nav">
-      <button onclick="contasAnterior()">&#8249;</button>
+      <button onclick="contasAnterior()" aria-label="Mês anterior"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
       <div class="mes-label" id="contas-mes-label">—</div>
-      <button onclick="contasProximo()">&#8250;</button>
+      <button onclick="contasProximo()" aria-label="Próximo mês"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn-export" onclick="exportarContasPDF()">⬇ PDF</button>
-      <button class="btn-primary" onclick="abrirModalConta()">+ Nova Conta</button>
+    <div class="actions">
+      <button class="btn-export" onclick="exportarContasPDF()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>PDF</button>
+      <button class="btn-primary" onclick="abrirModalConta()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nova Conta</button>
     </div>
   </div>
 
@@ -419,13 +444,14 @@
 
 <!-- ===== ABA: DASHBOARD ===== -->
 <div id="page-dashboard" class="page">
+  <div class="page-head"><h1>Relatórios</h1><p>Visão geral por mês</p></div>
   <div class="section-header">
     <div class="mes-nav">
-      <button onclick="dashAnterior()">&#8249;</button>
+      <button onclick="dashAnterior()" aria-label="Mês anterior"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
       <div class="mes-label" id="dash-mes-label">—</div>
-      <button onclick="dashProximo()">&#8250;</button>
+      <button onclick="dashProximo()" aria-label="Próximo mês"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
-    <button class="btn-export" onclick="exportarGastosPDF()">⬇ PDF</button>
+    <div class="actions"><button class="btn-export" onclick="exportarGastosPDF()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>PDF</button></div>
   </div>
 
   <div class="resumo-grid">
@@ -441,9 +467,7 @@
   </div>
 
   <!-- SEÇÃO CONTAS A PAGAR -->
-  <div style="margin-bottom:12px;margin-top:4px">
-    <h2 style="font-size:15px;color:var(--text2);font-weight:600;border-bottom:1px solid var(--border);padding-bottom:10px">📄 Contas a Pagar</h2>
-  </div>
+  <div class="section-title"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>Contas a Pagar</div>
   <div class="charts-row">
     <div class="chart-box"><h3>Por categoria</h3><canvas id="chart-contas-cat"></canvas></div>
     <div class="chart-box"><h3>Situação das Contas</h3><canvas id="chart-contas-sit"></canvas></div>
@@ -523,6 +547,7 @@
   </div>
 </div>
 
+</div><!-- fim .main -->
 </div><!-- fim #app -->
 
 <div id="toast"></div>
@@ -530,14 +555,16 @@
 <script>
 // ==================== CONSTANTES ====================
 const CATEGORIAS = ['Energia','Internet','Aluguel','Mercado','Gasolina','Avulso','Recorrente'];
-const CORES_CAT  = { Energia:'#f59e0b', Internet:'#42a5f5', Aluguel:'#ab47bc', Mercado:'#66bb6a', Gasolina:'#ff7043', Avulso:'#6a85a8', Recorrente:'#26c6da', 'Contas a pagar':'#ef5350' };
-const CORES_CAT_CONTAS = { Aluguel:'#ab47bc', Energia:'#f59e0b', Internet:'#42a5f5', 'Parcela Veículos':'#26c6da', 'Carnê':'#ff7043', 'Cartão Pessoal':'#4caf50', Contas:'#ef5350' };
-const CORES_USER = { EDUARDO:'#2ea8ff', ANDERSON:'#4caf50', LIDIANE:'#e040fb' };
+const CORES_CAT  = { Energia:'#F59E0B', Internet:'#3B82F6', Aluguel:'#8B5CF6', Mercado:'#10B981', Gasolina:'#F97316', Avulso:'#94A3B8', Recorrente:'#06B6D4', 'Contas a pagar':'#F43F5E' };
+const CORES_CAT_CONTAS = { Aluguel:'#8B5CF6', Energia:'#F59E0B', Internet:'#3B82F6', 'Parcela Veículos':'#06B6D4', 'Carnê':'#F97316', 'Cartão Pessoal':'#10B981', Contas:'#F43F5E' };
+const CORES_USER = { EDUARDO:'#60A5FA', ANDERSON:'#34D399', LIDIANE:'#E879F9' };
 
 // ==================== SUPABASE ====================
 const SB_URL = 'https://uwzzuabkccafpkeadqeb.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV3enp1YWJrY2NhZnBrZWFkcWViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MTI1NTMsImV4cCI6MjA5NzI4ODU1M30.mcjNeoLuxLbRHU2UOzh9QT-mpkuL0qC2WV_EF167gc8';
-const sb = window.supabase.createClient(SB_URL, SB_KEY);
+const sb = window.supabase.createClient(SB_URL, SB_KEY, {
+  auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false }
+});
 
 async function sbGet(tabela, filtros = {}) {
   let q = sb.from(tabela).select('*');
@@ -563,37 +590,94 @@ async function sbDelete(tabela, id) {
   return true;
 }
 
-// ==================== LOGIN ====================
-const USUARIOS = { EDUARDO:'2007', ANDERSON:'8011', LIDIANE:'1989' };
+// ==================== LOGIN (Supabase Auth) ====================
+// O usuário digita só o NOME; internamente vira um identificador de autenticação (não é e-mail real).
+const DOMINIO_LOGIN = 'gastos-pessoais.app';
+const USUARIOS_PERMITIDOS = ['EDUARDO','ANDERSON','LIDIANE'];
+let usuarioLogado = '';
+let entrando = false;
 
-function doLogin() {
+async function doLogin() {
   const user  = document.getElementById('login-user').value.trim().toUpperCase();
   const senha = document.getElementById('login-pass').value;
   const erro  = document.getElementById('login-erro');
   erro.textContent = '';
   if (!user || !senha) { erro.textContent = 'Preencha usuário e senha.'; return; }
-  if (!USUARIOS[user] || USUARIOS[user] !== senha) {
-    erro.textContent = 'Usuário ou senha incorretos.';
+  if (entrando) return;
+  entrando = true;
+  mostrarLoading(true);
+  try {
+    let resp;
+    try {
+      resp = await sb.auth.signInWithPassword({ email: user.toLowerCase() + '@' + DOMINIO_LOGIN, password: senha });
+    } catch (e) {
+      erro.textContent = 'Não foi possível conectar. Tente novamente.';
+      return;
+    }
+    const { data, error } = resp;
+    if (error || !data || !data.session || !data.user) {
+      const semRede = error && (error.status === 0 || /fetch|network/i.test(error.message || ''));
+      erro.textContent = semRede ? 'Não foi possível conectar. Tente novamente.' : 'Usuário ou senha incorretos.';
+      document.getElementById('login-pass').value = '';
+      document.getElementById('login-pass').focus();
+      return;
+    }
+    // identidade vem da sessão autenticada (não do texto da tela)
+    const nome = String(data.user.email || '').split('@')[0].toUpperCase();
+    if (!USUARIOS_PERMITIDOS.includes(nome)) {
+      await sb.auth.signOut();
+      erro.textContent = 'Usuário ou senha incorretos.';
+      document.getElementById('login-pass').value = '';
+      return;
+    }
+    usuarioLogado = nome;
+    document.getElementById('login-screen').classList.add('hidden');
+    document.getElementById('app').classList.add('visible');
+    document.getElementById('header-usuario').textContent = '👤 ' + nome;
     document.getElementById('login-pass').value = '';
-    document.getElementById('login-pass').focus();
-    return;
+    iniciarApp();
+  } finally {
+    entrando = false;
+    mostrarLoading(false);
   }
-  document.getElementById('login-screen').classList.add('hidden');
-  document.getElementById('app').classList.add('visible');
-  document.getElementById('header-usuario').textContent = '👤 ' + user;
-  iniciarApp();
 }
 
-function fazerLogout() {
-  if (!confirm('Deseja sair?')) return;
+// Limpa sessão local, dados em memória e interface (usada pelo logout e se a sessão expirar)
+function limparSessaoLocal() {
+  usuarioLogado = '';
+  gastos = []; contas = []; gastosDash = [];
+  [chartPizza, chartBarras, chartContasCat, chartContasSit].forEach(c => { if (c) c.destroy(); });
+  chartPizza = chartBarras = chartContasCat = chartContasSit = null;
+  editGastoId = editContaId = null;
+  gastosMes = contasMes = dashMes = hojeStr.slice(0,7);
+  ['tbody-gastos','tbody-contas'].forEach(id => { document.getElementById(id).innerHTML = ''; });
+  ['total-gastos','total-contas-aberto','contas-avencer-val','contas-vencidas-val','contas-pagas-val','contas-total-val','stat-total','stat-maior','stat-media'].forEach(id => { document.getElementById(id).textContent = 'R$ 0,00'; });
+  ['contas-avencer','contas-vencidas','contas-pagas','stat-qtd'].forEach(id => { document.getElementById(id).textContent = '0'; });
+  document.getElementById('stat-maior-cat').textContent = '—';
+  ['filtro-cat','filtro-usuario','filtro-busca','filtro-status-conta','filtro-busca-conta'].forEach(id => { document.getElementById(id).value = ''; });
+  ['mg-desc','mg-valor','mc-nome','mc-valor'].forEach(id => { document.getElementById(id).value = ''; });
+  document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
   document.getElementById('login-user').value = '';
   document.getElementById('login-pass').value = '';
   document.getElementById('login-erro').textContent = '';
   document.getElementById('header-usuario').textContent = '';
+  showTab('gastos');
+  updateLabels();
   document.getElementById('app').classList.remove('visible');
   document.getElementById('login-screen').classList.remove('hidden');
   setTimeout(() => document.getElementById('login-user').focus(), 80);
 }
+
+async function fazerLogout() {
+  if (!confirm('Deseja sair?')) return;
+  try { await sb.auth.signOut(); } catch (e) {}
+  limparSessaoLocal();
+}
+
+// Se a sessão for encerrada por outro motivo (ex.: expirou), volta ao login
+sb.auth.onAuthStateChange((evento) => {
+  if (evento === 'SIGNED_OUT' && document.getElementById('app').classList.contains('visible')) limparSessaoLocal();
+});
 
 // ==================== ESTADO ====================
 let gastos = [];
@@ -625,6 +709,18 @@ async function iniciarApp() {
   updateLabels();
   await carregarTudo();
 }
+
+// ==================== UTILITÁRIOS ====================
+// (O envio de lembretes pelo Telegram agora é feito somente pelo GitHub Actions; nada de Telegram neste arquivo.)
+function dataBrasilia() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+// Escapa texto para uso seguro em HTML e em atributos (evita XSS)
+function escHtml(t) {
+  return String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+// Cor por chave, ignorando chaves herdadas do objeto (ex.: "constructor")
+function corDe(mapa, chave) { return Object.prototype.hasOwnProperty.call(mapa, chave) ? mapa[chave] : '#94A3B8'; }
 
 async function carregarTudo() {
   mostrarLoading(true);
@@ -754,7 +850,7 @@ async function salvarGasto() {
     ok = await sbUpdate('gastos', editGastoId, { descricao:desc, valor, categoria:cat, data });
     if (ok) toast('Gasto atualizado!','success');
   } else {
-    const usuario = document.getElementById('header-usuario').textContent.replace('👤 ','').trim();
+    const usuario = usuarioLogado;
     ok = await sbInsert('gastos', { id:uid(), descricao:desc, valor, categoria:cat, data, usuario });
     if (ok) toast('Gasto registrado!','success');
   }
@@ -790,18 +886,18 @@ function renderTabelaGastos() {
   } else {
     tbody.innerHTML = lista.map(g => {
       total += Number(g.valor);
-      const cor     = CORES_CAT[g.categoria]||'#6a85a8';
-      const corUser = CORES_USER[g.usuario]||'#6a85a8';
+      const cor     = corDe(CORES_CAT, g.categoria);
+      const corUser = corDe(CORES_USER, g.usuario);
       const userLabel = g.usuario || '—';
       return `<tr>
-        <td style="color:var(--text2);white-space:nowrap">${fmtData(g.data)}</td>
-        <td>${g.descricao}</td>
-        <td><span class="badge" style="background:${cor}22;color:${cor}">${g.categoria}</span></td>
-        <td><span class="badge" style="background:${corUser}18;color:${corUser}">${userLabel}</span></td>
-        <td style="text-align:right;font-weight:600;color:#aad4ff;white-space:nowrap">${fmt(g.valor)}</td>
+        <td style="color:var(--text2);white-space:nowrap">${escHtml(fmtData(g.data))}</td>
+        <td>${escHtml(g.descricao)}</td>
+        <td><span class="badge" style="background:${cor}22;color:${cor}">${escHtml(g.categoria)}</span></td>
+        <td><span class="badge" style="background:${corUser}18;color:${corUser}">${escHtml(userLabel)}</span></td>
+        <td style="text-align:right;font-weight:600;color:var(--text);white-space:nowrap">${fmt(g.valor)}</td>
         <td style="text-align:center">
-          <button class="btn-icon" onclick="abrirModalGasto('${g.id}')" title="Editar">✎</button>
-          <button class="btn-icon del" onclick="deletarGasto('${g.id}')" title="Excluir" style="margin-left:4px">✕</button>
+          <button class="btn-icon" data-id="${escHtml(g.id)}" onclick="abrirModalGasto(this.dataset.id)" title="Editar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+          <button class="btn-icon del" data-id="${escHtml(g.id)}" onclick="deletarGasto(this.dataset.id)" title="Excluir" style="margin-left:4px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         </td>
       </tr>`;
     }).join('');
@@ -850,6 +946,36 @@ function abrirModalConta(id) {
   setTimeout(()=>document.getElementById('mc-nome').focus(),60);
 }
 
+// Sincroniza o lançamento automático (gastos.conta_origem_id) com o status atual da conta.
+// Pago  -> garante UM lançamento (cria se não existe; se existe, só atualiza descrição/valor/categoria,
+//          preservando data do pagamento e usuário).
+// Outro -> remove SOMENTE os lançamentos vinculados a esta conta (conta_origem_id).
+// Nunca usa descrição/valor/categoria para localizar o lançamento. Retorna true/false (sem lançar exceção).
+async function sincronizarGastoDaConta(c, usuario) {
+  const { data, error } = await sb.from('gastos').select('*').eq('conta_origem_id', c.id);
+  if (error) { toast('Erro ao consultar lançamentos: ' + error.message, 'error'); return false; }
+  const vinculados = data || [];
+  if (c.status === 'Pago') {
+    const campos = { descricao: c.nome, valor: Number(c.valor) || 0, categoria: c.categoria || 'Avulso' };
+    if (vinculados.length === 0) {
+      return await sbInsert('gastos', { id: uid(), ...campos, data: dataBrasilia(), usuario, conta_origem_id: c.id });
+    }
+    for (const g of vinculados) {
+      if (g.descricao !== campos.descricao || Number(g.valor) !== campos.valor || g.categoria !== campos.categoria) {
+        if (!(await sbUpdate('gastos', g.id, campos))) return false;
+      }
+    }
+    return true;
+  }
+  for (const g of vinculados) {
+    if (!(await sbDelete('gastos', g.id))) return false;
+  }
+  return true;
+}
+
+const contasEmSincronizacao = new Set();
+let salvandoConta = false;
+
 async function salvarConta() {
   const nome       = document.getElementById('mc-nome').value.trim();
   const categoria  = document.getElementById('mc-categoria').value;
@@ -859,18 +985,44 @@ async function salvarConta() {
   if (!nome)       { toast('Informe o nome da conta','error'); return; }
   if (!categoria)  { toast('Selecione a categoria','error'); return; }
   if (!vencimento) { toast('Informe a data de vencimento','error'); return; }
+  if (salvandoConta) return;
+  salvandoConta = true;
 
   mostrarLoading(true);
-  let ok;
-  if (editContaId) {
-    ok = await sbUpdate('contas', editContaId, { nome, categoria, valor, status, vencimento });
-    if (ok) toast('Conta atualizada!','success');
-  } else {
-    ok = await sbInsert('contas', { id:uid(), nome, categoria, valor, status, vencimento });
-    if (ok) toast('Conta registrada!','success');
+  try {
+    const ehEdicao = !!editContaId;
+    const usuario  = usuarioLogado;
+    let ok, anterior = null, contaFinal;
+    if (ehEdicao) {
+      const atual = contas.find(x=>x.id===editContaId);
+      anterior = atual ? { ...atual } : null;
+      contaFinal = { id: editContaId, nome, categoria, valor, status, vencimento };
+      ok = await sbUpdate('contas', editContaId, { nome, categoria, valor, status, vencimento });
+    } else {
+      contaFinal = { id: uid(), nome, categoria, valor, status, vencimento };
+      ok = await sbInsert('contas', contaFinal);
+    }
+    if (ok) {
+      // só sincroniza quando a conta é/era Paga (conta não paga nunca gera nem mexe em gastos)
+      const precisaSync = status === 'Pago' || (anterior && anterior.status === 'Pago');
+      const sincOk = precisaSync ? await sincronizarGastoDaConta(contaFinal, usuario) : true;
+      if (!sincOk) {
+        const desfez = anterior
+          ? await sbUpdate('contas', anterior.id, { nome:anterior.nome, categoria:anterior.categoria, valor:anterior.valor, status:anterior.status, vencimento:anterior.vencimento })
+          : await sbDelete('contas', contaFinal.id);
+        toast(desfez ? 'Não foi possível sincronizar com Gastos. A alteração foi desfeita.'
+                     : 'Falha ao sincronizar com Gastos e ao desfazer. Recarregue a página e confira a conta.', 'error');
+        await carregarContas(); renderTabelaContas();
+      } else {
+        toast(ehEdicao ? 'Conta atualizada!' : 'Conta registrada!','success');
+        fecharModal('modal-conta'); await carregarContas(); await atualizarStatusContas(); renderTabelaContas();
+        if (precisaSync) { await carregarGastosMes(); renderTabelaGastos(); }
+      }
+    }
+  } finally {
+    salvandoConta = false;
+    mostrarLoading(false);
   }
-  if (ok) { fecharModal('modal-conta'); await carregarContas(); await atualizarStatusContas(); renderTabelaContas(); }
-  mostrarLoading(false);
 }
 
 async function deletarConta(id) {
@@ -884,51 +1036,38 @@ async function deletarConta(id) {
 async function marcarPaga(id) {
   const c = contas.find(x=>x.id===id);
   if (!c) return;
-  let novoStatus;
-  if (c.status === 'Pago') {
-    const venc = new Date(c.vencimento+'T00:00:00');
-    const hoje0 = new Date(hojeStr+'T00:00:00');
-    novoStatus = venc < hoje0 ? 'Vencido' : 'A vencer';
-  } else {
-    novoStatus = 'Pago';
-  }
-  mostrarLoading(true);
-  const ok = await sbUpdate('contas', id, { status: novoStatus });
-  if (ok) {
-    c.status = novoStatus;
-
-    if (novoStatus === 'Pago') {
-      // Criar lançamento automático em gastos (só se ainda não existir)
-      const { data: existentes } = await sb.from('gastos').select('id').eq('conta_origem_id', id);
-      if (!existentes || existentes.length === 0) {
-        const usuario = document.getElementById('header-usuario').textContent.replace('👤 ','').trim();
-        await sbInsert('gastos', {
-          id: uid(),
-          descricao: c.nome,
-          valor: c.valor || 0,
-          categoria: c.categoria || 'Avulso',
-          data: hojeStr,
-          usuario,
-          conta_origem_id: id
-        });
-        await carregarGastosMes();
-        renderTabelaGastos();
-      }
+  if (contasEmSincronizacao.has(id)) return; // evita cliques repetidos (duplicidade)
+  contasEmSincronizacao.add(id);
+  try {
+    const statusAnterior = c.status;
+    let novoStatus;
+    if (c.status === 'Pago') {
+      const venc = new Date(c.vencimento+'T00:00:00');
+      const hoje0 = new Date(hojeStr+'T00:00:00');
+      novoStatus = venc < hoje0 ? 'Vencido' : 'A vencer';
     } else {
-      // Remover lançamento automático se desmarcou como pago
-      const { data: existentes } = await sb.from('gastos').select('id').eq('conta_origem_id', id);
-      if (existentes && existentes.length > 0) {
-        for (const g of existentes) {
-          await sbDelete('gastos', g.id);
-        }
-        await carregarGastosMes();
-        renderTabelaGastos();
-      }
+      novoStatus = 'Pago';
     }
-
-    renderTabelaContas();
+    mostrarLoading(true);
+    const ok = await sbUpdate('contas', id, { status: novoStatus });
+    if (ok) {
+      c.status = novoStatus;
+      const usuario = usuarioLogado;
+      const sincOk = await sincronizarGastoDaConta(c, usuario);
+      if (!sincOk) {
+        const desfez = await sbUpdate('contas', id, { status: statusAnterior });
+        if (desfez) c.status = statusAnterior;
+        toast(desfez ? 'Não foi possível sincronizar com Gastos. A alteração foi desfeita.'
+                     : 'Falha ao sincronizar com Gastos e ao desfazer. Recarregue a página e confira a conta.', 'error');
+      }
+      await carregarGastosMes();
+      renderTabelaGastos();
+      renderTabelaContas();
+    }
+  } finally {
+    contasEmSincronizacao.delete(id);
+    mostrarLoading(false);
   }
-  mostrarLoading(false);
 }
 
 function renderTabelaContas() {
@@ -962,7 +1101,7 @@ function renderTabelaContas() {
   if (!lista.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="6">Nenhuma conta neste mês.</td></tr>'; return; }
   tbody.innerHTML = lista.map(c => {
     const badgeCls = c.status==='A vencer' ? 'badge-avencer' : c.status==='Vencido' ? 'badge-vencido' : 'badge-pago';
-    const corCat = CORES_CAT_CONTAS[c.categoria] || '#6a85a8';
+    const corCat = corDe(CORES_CAT_CONTAS, c.categoria);
     const hoje0 = new Date(hojeStr+'T00:00:00');
     const venc  = new Date(c.vencimento+'T00:00:00');
     const diasStr = c.status==='Pago' ? '' : (() => {
@@ -972,15 +1111,15 @@ function renderTabelaContas() {
       return `<span style="color:var(--red-alert);font-size:11px"> (${Math.abs(diff)}d atrás)</span>`;
     })();
     return `<tr>
-      <td style="font-weight:500">${c.nome}</td>
-      <td><span class="badge" style="background:${corCat}22;color:${corCat}">${c.categoria||'—'}</span></td>
-      <td style="color:var(--text2);white-space:nowrap">${fmtData(c.vencimento)}${diasStr}</td>
-      <td><span class="badge ${badgeCls}">${c.status}</span></td>
-      <td style="text-align:right;font-weight:600;color:#aad4ff;white-space:nowrap">${c.valor ? fmt(c.valor) : '—'}</td>
+      <td style="font-weight:500">${escHtml(c.nome)}</td>
+      <td><span class="badge" style="background:${corCat}22;color:${corCat}">${escHtml(c.categoria||'—')}</span></td>
+      <td style="color:var(--text2);white-space:nowrap">${escHtml(fmtData(c.vencimento))}${diasStr}</td>
+      <td><span class="badge ${badgeCls}">${escHtml(c.status)}</span></td>
+      <td style="text-align:right;font-weight:600;color:var(--text);white-space:nowrap">${c.valor ? fmt(c.valor) : '—'}</td>
       <td style="text-align:center">
-        <button class="btn-icon" onclick="marcarPaga('${c.id}')" title="${c.status==='Pago'?'Desmarcar pago':'Marcar como pago'}" style="font-size:14px">${c.status==='Pago'?'↩':'✓'}</button>
-        <button class="btn-icon" onclick="abrirModalConta('${c.id}')" title="Editar" style="margin-left:2px">✎</button>
-        <button class="btn-icon del" onclick="deletarConta('${c.id}')" title="Excluir" style="margin-left:2px">✕</button>
+        <button class="btn-icon ok" data-id="${escHtml(c.id)}" onclick="marcarPaga(this.dataset.id)" title="${c.status==='Pago'?'Desmarcar pago':'Marcar como pago'}">${c.status==='Pago'?`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>`:`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`}</button>
+        <button class="btn-icon" data-id="${escHtml(c.id)}" onclick="abrirModalConta(this.dataset.id)" title="Editar" style="margin-left:2px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+        <button class="btn-icon del" data-id="${escHtml(c.id)}" onclick="deletarConta(this.dataset.id)" title="Excluir" style="margin-left:2px"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </td>
     </tr>`;
   }).join('');
@@ -1010,8 +1149,8 @@ function renderDashboard() {
   if (chartPizza) chartPizza.destroy();
   chartPizza = new Chart(document.getElementById('chart-pizza').getContext('2d'),{
     type:'doughnut',
-    data:{ labels:cats, datasets:[{ data:cats.map(c=>porCat[c]), backgroundColor:cats.map(c=>CORES_CAT[c]||'#6a85a8'), borderWidth:0 }] },
-    options:{ responsive:true, maintainAspectRatio:true, plugins:{ legend:{ labels:{ color:'#a8bcd4', font:{size:12} } } } }
+    data:{ labels:cats, datasets:[{ data:cats.map(c=>porCat[c]), backgroundColor:cats.map(c=>CORES_CAT[c]||'#94A3B8'), borderWidth:3, borderColor:'#151D30', hoverOffset:6 }] },
+    options:{ responsive:true, maintainAspectRatio:true, cutout:'68%', plugins:{ legend:{ position:'bottom', labels:{ color:'#94A3B8', font:{size:12}, usePointStyle:true, pointStyle:'circle', padding:14 } } } }
   });
 
   // Gráfico barras por dia: APENAS gastos
@@ -1022,13 +1161,13 @@ function renderDashboard() {
   if (chartBarras) chartBarras.destroy();
   chartBarras = new Chart(document.getElementById('chart-barras').getContext('2d'),{
     type:'bar',
-    data:{ labels:dias.map(d=>'Dia '+d), datasets:[{ label:'R$', data:dias.map(d=>porDia[d]), backgroundColor:'#1a4f8a88', borderColor:'#2563a8', borderWidth:1.5 }] },
+    data:{ labels:dias.map(d=>'Dia '+d), datasets:[{ label:'R$', data:dias.map(d=>porDia[d]), backgroundColor:'#8B5CF6', hoverBackgroundColor:'#A78BFA', borderRadius:8, borderSkipped:false, maxBarThickness:34 }] },
     options:{
       responsive:true, maintainAspectRatio:true,
       plugins:{ legend:{ display:false } },
       scales:{
-        x:{ ticks:{ color:'#6a85a8',font:{size:10} }, grid:{ color:'#0a1e3d' } },
-        y:{ ticks:{ color:'#6a85a8',font:{size:10}, callback:v=>'R$'+Number(v).toFixed(0) }, grid:{ color:'#0a1e3d' } }
+        x:{ ticks:{ color:'#94A3B8',font:{size:10} }, grid:{ display:false }, border:{ display:false } },
+        y:{ ticks:{ color:'#94A3B8',font:{size:10}, callback:v=>'R$'+Number(v).toFixed(0) }, grid:{ color:'rgba(148,163,184,.1)' }, border:{ display:false } }
       }
     }
   });
@@ -1047,8 +1186,8 @@ function renderDashboard() {
   if (chartContasCat) chartContasCat.destroy();
   chartContasCat = new Chart(document.getElementById('chart-contas-cat').getContext('2d'),{
     type:'doughnut',
-    data:{ labels:catsContas, datasets:[{ data:catsContas.map(c=>porCatContas[c]), backgroundColor:catsContas.map(c=>CORES_CAT_CONTAS[c]||'#6a85a8'), borderWidth:0 }] },
-    options:{ responsive:true, maintainAspectRatio:true, plugins:{ legend:{ labels:{ color:'#a8bcd4', font:{size:12} } } } }
+    data:{ labels:catsContas, datasets:[{ data:catsContas.map(c=>porCatContas[c]), backgroundColor:catsContas.map(c=>CORES_CAT_CONTAS[c]||'#94A3B8'), borderWidth:3, borderColor:'#151D30', hoverOffset:6 }] },
+    options:{ responsive:true, maintainAspectRatio:true, cutout:'68%', plugins:{ legend:{ position:'bottom', labels:{ color:'#94A3B8', font:{size:12}, usePointStyle:true, pointStyle:'circle', padding:14 } } } }
   });
 
   // Gráfico 2: situação das contas (valores financeiros)
@@ -1061,9 +1200,9 @@ function renderDashboard() {
     type:'doughnut',
     data:{
       labels:['A vencer','Vencidas','Pagas'],
-      datasets:[{ data:[vAV,vVE,vPA], backgroundColor:['#f59e0b','#ef5350','#4caf50'], borderWidth:0 }]
+      datasets:[{ data:[vAV,vVE,vPA], backgroundColor:['#F59E0B','#F43F5E','#10B981'], borderWidth:3, borderColor:'#151D30', hoverOffset:6 }]
     },
-    options:{ responsive:true, maintainAspectRatio:true, plugins:{ legend:{ labels:{ color:'#a8bcd4', font:{size:12} } } } }
+    options:{ responsive:true, maintainAspectRatio:true, cutout:'68%', plugins:{ legend:{ position:'bottom', labels:{ color:'#94A3B8', font:{size:12}, usePointStyle:true, pointStyle:'circle', padding:14 } } } }
   });
 }
 
@@ -1171,6 +1310,31 @@ function toast(msg,tipo) {
   el.textContent=msg; el.className='show '+(tipo||'');
   clearTimeout(el._t); el._t=setTimeout(()=>{ el.className=''; },3000);
 }
+</script>
+
+<script>
+// ==================== UI (somente visual: menu lateral, avatar, estilo global dos gráficos) ====================
+(function () {
+  if (window.Chart) {
+    Chart.defaults.font.family = "'Inter','Segoe UI',system-ui,sans-serif";
+    Chart.defaults.color = '#94A3B8';
+    const tt = Chart.defaults.plugins.tooltip;
+    tt.backgroundColor = '#1E293B'; tt.borderColor = '#263047'; tt.borderWidth = 1;
+    tt.titleColor = '#F1F5F9'; tt.bodyColor = '#CBD5E1'; tt.padding = 12; tt.cornerRadius = 10; tt.boxPadding = 4;
+  }
+  const fechar = () => document.body.classList.remove('menu-open');
+  document.getElementById('menu-toggle').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  document.getElementById('sidebar-backdrop').addEventListener('click', fechar);
+  document.querySelectorAll('.sidebar .nav-item').forEach(b => b.addEventListener('click', fechar));
+  // espelha o nome do usuário (sem o emoji) no cartão da sidebar
+  const src = document.getElementById('header-usuario');
+  const sync = () => {
+    const n = src.textContent.replace(/[^A-Za-zÀ-ÿ0-9 _-]/g, '').trim();
+    document.getElementById('sb-user-nome').textContent = n || '—';
+    document.getElementById('sb-avatar').textContent = n ? n.charAt(0).toUpperCase() : '?';
+  };
+  new MutationObserver(sync).observe(src, { childList: true, characterData: true, subtree: true });
+})();
 </script>
 
 <script>
