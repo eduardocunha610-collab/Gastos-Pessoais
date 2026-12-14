@@ -1,24 +1,35 @@
-name: Lembrete de Contas - Gastos Pessoais
+name: Lembrete de Contas
 
 on:
-  workflow_dispatch: {} # disparado externamente pelo cron-job.org, duas vezes ao dia
+  workflow_dispatch:
+
+# permissões mínimas: o job só precisa ler o código do repositório
+permissions:
+  contents: read
+
+# evita duas execuções simultâneas (ex.: disparo duplicado do cron)
+concurrency:
+  group: lembrete-contas
+  cancel-in-progress: false
 
 jobs:
   enviar-lembrete:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout do repositório
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Configurar Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Rodar script de lembretes de contas
+      - name: Enviar lembretes via Telegram
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_IDS: ${{ secrets.TELEGRAM_CHAT_IDS }}
-        run: node scripts/enviar-lembretes-contas.js
+          SUPABASE_URL:        ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY:   ${{ secrets.SUPABASE_ANON_KEY }}
+          NOTIFICADOR_EMAIL:   ${{ secrets.NOTIFICADOR_EMAIL }}
+          NOTIFICADOR_SENHA:   ${{ secrets.NOTIFICADOR_SENHA }}
+          TELEGRAM_BOT_TOKEN:  ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_IDS:   ${{ secrets.TELEGRAM_CHAT_IDS }}
+        run: node scripts/enviar-lembretes.js
